@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA PARA SEGUNDO DE BACHILLERATO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050508;
+            --card: #11111a;
+            --accent: #00f2ff;
+            --accent-purple: #7000ff;
+            --text: #f0f0f5;
+            --text-dim: #94a3b8;
+            --pau: #ff3e83;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- ESTRUCTURA SEMÁNTICA --- */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 0;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            background: linear-gradient(to right, var(--accent), #fff, var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -2px;
+        }
+
+        /* --- BUSCADOR --- */
+        .search-nav {
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            margin-bottom: 50px;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 22px 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(10, 10, 15, 0.9);
+            backdrop-filter: blur(20px);
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            transition: 0.3s;
+        }
+
+        #searchInput:focus { border-color: var(--accent); }
+
+        /* --- GRID DE ASIGNATURAS (CAJITAS) --- */
+        main.subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .subject-box {
+            background: var(--card);
+            height: 200px;
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            text-align: center;
+            padding: 20px;
+        }
+
+        .subject-box:hover {
+            transform: scale(1.03);
+            border-color: var(--accent);
+            background: rgba(0, 242, 255, 0.02);
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.1);
+        }
+
+        .subject-box h2 { font-size: 1.4rem; font-weight: 700; }
+        .subject-box span { font-size: 0.8rem; color: var(--accent-purple); margin-top: 10px; font-family: 'JetBrains Mono'; }
+
+        /* --- VISTA DE DETALLE (OTRA PÁGINA) --- */
+        #detailPage {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg);
+            z-index: 1000;
+            display: none;
+            padding: 40px 20px;
+            overflow-y: auto;
+        }
+
+        .back-nav { max-width: 900px; margin: 0 auto 30px; }
+        .btn-back {
+            background: none; border: 1px solid var(--text-dim); color: var(--text-dim);
+            padding: 10px 20px; border-radius: 12px; cursor: pointer; transition: 0.3s;
+        }
+        .btn-back:hover { border-color: var(--accent); color: var(--accent); }
+
+        .detail-wrapper { max-width: 900px; margin: 0 auto; animation: fadeInUp 0.5s ease; }
+
+        .ia-card-detail {
+            background: var(--glass);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 35px;
+            border-radius: 30px;
+            margin-bottom: 30px;
+        }
+
+        .ia-card-detail h3 { color: var(--accent); font-size: 1.8rem; margin-bottom: 15px; }
+        .ia-info-block { margin-bottom: 20px; }
+        .ia-info-block strong { color: var(--accent-purple); display: block; margin-bottom: 5px; }
+
+        .pau-prompt {
+            background: rgba(255, 62, 131, 0.05);
+            border: 1px dashed var(--pau);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        /* --- REFLEXIÓN --- */
+        aside {
+            margin-top: 80px;
+            padding: 40px;
+            background: var(--card);
+            border-radius: 30px;
+        }
+
+        /* --- ANIMACIONES --- */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .subject-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="hubView">
+    <header>
+        <h1>IA PARA SEGUNDO DE BACHILLERATO</h1>
+        <p style="color: var(--text-dim)">Ecosistema de herramientas inteligentes para el Bachillerato Tecnológico</p>
+    </header>
+
+    <div class="search-nav">
+        <input type="text" id="searchInput" placeholder="Busca una asignatura..." onkeyup="filterSubjects()">
+    </div>
+
+    <main class="subject-grid">
+        <div class="subject-box" onclick="showDetail('Matemáticas II')"><h2>Matemáticas II</h2><span>2 Herramientas</span></div>
+        <div class="subject-box" onclick="showDetail('Física')"><h2>Física</h2><span>2 Herramientas</span></div>
+        <div class="subject-box" onclick="showDetail('Tecnología e Ingeniería II')"><h2>Tecnología e Ingeniería</h2><span>2 Herramientas</span></div>
+        <div class="subject-box" onclick="showDetail('Química')"><h2>Química</h2><span>2 Herramientas</span></div>
+        <div class="subject-box" onclick="showDetail('Dibujo Técnico II')"><h2>Dibujo Técnico II</h2><span>2 Herramientas</span></div>
+        <div class="subject-box" onclick="showDetail('Lengua Castellana II')"><h2>Lengua y Lit. II</h2><span>2 Herramientas</span></div>
+        <div class="subject-box" onclick="showDetail('Historia de España')"><h2>Historia de España</h2><span>2 Herramientas</span></div>
+        <div class="subject-box" onclick="showDetail('Inglés')"><h2>Inglés</h2><span>2 Herramientas</span></div>
+    </main>
+
+    <aside>
+        <h2 style="margin-bottom: 20px; color: var(--accent)">Reflexión Crítica y Uso Ético</h2>
+        <div style="color: var(--text-dim); display: flex; flex-direction: column; gap: 15px;">
+            <p>El uso de la IA en este último tramo previo a la Universidad debe ser <strong>estratégico</strong>. No se trata de delegar la resolución de problemas, sino de utilizar estos modelos como "entrenadores cognitivos". En el Bachillerato Tecnológico, donde el rigor matemático y la lógica son fundamentales, la IA permite desglosar procesos complejos que a veces el libro de texto no aclara de forma personalizada.</p>
+            <p><strong>Ventajas Reales:</strong> La capacidad de recibir retroalimentación instantánea sobre un error en un ajuste Redox o en una matriz permite al alumno aprender de sus fallos en el momento exacto en que ocurren. Esto acelera la curva de aprendizaje de cara a la PAU.</p>
+            <p><strong>Responsabilidad Ética:</strong> La IA puede "alucinar" (inventar datos). Es imperativo que el alumno verifique los resultados y, sobre todo, que entienda el <em>porqué</em> de cada paso. La dependencia absoluta de estas herramientas inhabilita al estudiante para el examen presencial. Usa la IA para entender, no para entregar.</p>
+        </div>
+    </aside>
+</div>
+
+<div id="detailPage">
+    <div class="back-nav">
+        <button class="btn-back" onclick="hideDetail()">← Volver al Hub</button>
+    </div>
+    <div class="detail-wrapper" id="detailBody"></div>
+</div>
+
+<script>
+    const database = {
+        'Matemáticas II': [
+            {
+                ia: 'Wolfram Alpha',
+                why: 'Es un motor de computación simbólica que no utiliza lenguaje probabilístico, lo que garantiza resultados exactos.',
+                how: 'Se introduce la expresión matemática (límites, integrales, matrices) y el motor desglosa la solución paso a paso.',
+                pros: 'Precisión absoluta y capacidad de graficar funciones en 3D para entender geometría en el espacio.',
+                prompt: 'Solve the system {2x-y+z=3, x-y+kz=2, 3x-y+z=4} and discuss it based on parameter k.'
+            },
+            {
+                ia: 'Symbolab',
+                why: 'Especializado en la educación, ofrece una de las mejores interfaces para entender procesos algebraicos.',
+                how: 'Funciona como una calculadora de pasos. Ideal para aprender reglas de integración complejas.',
+                pros: 'Permite ver qué regla (partes, cambio de variable) se aplica en cada momento.',
+                prompt: 'Deriva paso a paso f(x) = ln(cos(e^x)).'
+            }
+        ],
+        'Física': [
+            {
+                ia: 'Perplexity AI',
+                why: 'Accede a la web en tiempo real para encontrar datos y constantes físicas actualizadas.',
+                how: 'Se usa como buscador científico. Ideal para las preguntas de teoría de Física Moderna.',
+                pros: 'Cita las fuentes de donde extrae la información, evitando errores conceptuales.',
+                prompt: 'Explica la dualidad onda-corpúsculo de De Broglie y calcula la longitud de onda para un protón moviéndose a 0.1c.'
+            },
+            {
+                ia: 'Claude 3.5 Sonnet',
+                why: 'Su razonamiento lógico-físico es superior en la explicación de fenómenos como la inducción electromagnética.',
+                how: 'Se le puede plantear un escenario físico y pedirle que explique las leyes involucradas (Lenz, Faraday).',
+                pros: 'Capacidad para redactar respuestas de teoría perfectas para la PAU.',
+                prompt: 'Explica el concepto de potencial gravitatorio y por qué el trabajo realizado por las fuerzas del campo no depende de la trayectoria.'
+            }
+        ],
+        'Tecnología e Ingeniería II': [
+            {
+                ia: 'ChatGPT (o1-preview)',
+                why: 'Capacidad avanzada de razonamiento para sistemas de control y lógica booleana.',
+                how: 'Analiza diagramas de bloques y simplifica funciones lógicas complejas.',
+                pros: 'Ayuda a diseñar programas para Arduino y entender sistemas automáticos.',
+                prompt: 'Simplifica por Karnaugh la función F(A,B,C,D) = Σm(0,2,5,7,8,10,13,15) y explica el circuito resultante.'
+            },
+            {
+                ia: 'GitHub Copilot',
+                why: 'IA específica para programación. Fundamental para la parte de neumática y programación de PLC/Arduino.',
+                how: 'Escribe comentarios de lo que quieres que haga tu sistema y genera el código estructurado.',
+                pros: 'Enseña buenas prácticas de programación y depuración de errores.',
+                prompt: 'Crea un código en C++ para Arduino que controle un semáforo con sensor de peatones usando interrupciones.'
+            }
+        ],
+        'Química': [
+            {
+                ia: 'MolView',
+                why: 'Herramienta de modelado molecular que ayuda a visualizar la geometría espacial.',
+                how: 'Dibujas la molécula y la IA genera el modelo 3D con ángulos de enlace.',
+                pros: 'Vital para entender la hibridación del carbono y la isomería en Química Orgánica.',
+                prompt: 'Visualizar en 3D la molécula de Propan-2-ol y analizar su quiralidad.'
+            },
+            {
+                ia: 'Claude AI',
+                why: 'Excelente ajustando reacciones Redox y explicando el equilibrio químico.',
+                how: 'Pídele que ajuste una reacción por el método del ion-electrón detallando cada semirreacción.',
+                pros: 'Explica el principio de Le Chatelier con ejemplos prácticos de industria química.',
+                prompt: 'Ajusta en medio ácido: KMnO4 + FeSO4 + H2SO4 -> MnSO4 + Fe2(SO4)3 + K2SO4 + H2O.'
+            }
+        ],
+        'Dibujo Técnico II': [
+            {
+                ia: 'Vizcom',
+                why: 'IA de renderizado que puede transformar bocetos técnicos en volúmenes realistas.',
+                how: 'Subes una pieza en sistema diédrico y ayuda a visualizarla en 3D.',
+                pros: 'Mejora la visión espacial, el punto más difícil de la asignatura.',
+                prompt: 'Generar volumen 3D a partir de planta, alzado y perfil de una pieza mecánica con cortes.'
+            },
+            {
+                ia: 'GeoGebra IA',
+                why: 'Motor matemático para geometría plana y descriptiva.',
+                how: 'Permite construir figuras geométricas complejas y verificar tangencias.',
+                pros: 'Verificación exacta de construcciones de polígonos y curvas cónicas.',
+                prompt: 'Construir una elipse dados sus ejes y hallar la tangente en un punto P.'
+            }
+        ],
+        'Lengua Castellana II': [
+            {
+                ia: 'Claude 3.5',
+                why: 'Su dominio de la sintaxis española y el matiz literario supera a otros modelos.',
+                how: 'Pídele análisis sintácticos de oraciones complejas de exámenes anteriores.',
+                pros: 'Redacta comentarios de texto con un tono académico muy humano.',
+                prompt: 'Realiza el análisis sintáctico de esta oración: "A pesar de que la situación era crítica, nadie quiso abandonar el barco que se hundía".'
+            },
+            {
+                ia: 'DeepL Write',
+                why: 'IA especializada en corregir el estilo, la puntuación y el léxico.',
+                how: 'Pega tu redacción o comentario y la IA sugerirá términos más precisos y formales.',
+                pros: 'Ideal para ganar puntos en la sección de expresión escrita de la PAU.',
+                prompt: 'Mejora la cohesión y el vocabulario de este párrafo sobre la Generación del 27.'
+            }
+        ],
+        'Historia de España': [
+            {
+                ia: 'NotebookLM',
+                why: 'Crea una base de datos cerrada con tus propios apuntes para evitar invenciones.',
+                how: 'Subes los PDF de tus temas (ej: Crisis del 98) y haces preguntas sobre ellos.',
+                pros: 'Genera resúmenes, líneas de tiempo y autoevaluaciones basadas solo en tu temario.',
+                prompt: 'Crea un esquema comparativo entre los modelos de Estado de la Constitución de 1812 y la de 1876.'
+            },
+            {
+                ia: 'Humata AI',
+                why: 'Especializada en analizar documentos extensos de fuentes primarias.',
+                how: 'Subes textos como "El Manifiesto de los Persas" y le pides que extraiga las ideas fundamentales.',
+                pros: 'Ahorra horas de lectura en el análisis de documentos históricos para el examen.',
+                prompt: '¿Qué argumentos utiliza Fernando VII para justificar la vuelta al absolutismo en este decreto?'
+            }
+        ],
+        'Inglés': [
+            {
+                ia: 'Write & Improve',
+                why: 'Herramienta de Cambridge que usa IA para evaluar escritos según el Marco Europeo.',
+                how: 'Escribes tu "opinion essay" y la IA te da un nivel (B2/C1) y te marca errores.',
+                pros: 'Proporciona feedback instantáneo sobre gramática y uso de conectores.',
+                prompt: 'Write a 150-word essay about the advantages of renewable energy.'
+            },
+            {
+                ia: 'Ludwig.guru',
+                why: 'IA que busca ejemplos de frases en medios prestigiosos como The New York Times.',
+                how: 'Introduces una frase que no sabes si suena natural y la IA la compara con fuentes reales.',
+                pros: 'Ayuda a aprender "collocations" y frases hechas para subir la nota en Writing.',
+                prompt: '¿Es correcto decir "commit a crime" o "make a crime"?'
+            }
+        ]
+    };
+
+    function showDetail(subject) {
+        const ias = database[subject];
+        let html = `<h1 style="margin-bottom: 40px; border-bottom: 2px solid var(--accent); padding-bottom: 10px;">${subject}</h1>`;
+        
+        ias.forEach(item => {
+            html += `
+                <div class="ia-card-detail">
+                    <h3>${item.ia}</h3>
+                    <div class="ia-info-block">
+                        <strong>¿Por qué esta IA?</strong>
+                        <p>${item.why}</p>
+                    </div>
+                    <div class="ia-info-block">
+                        <strong>Funcionamiento y Ventajas</strong>
+                        <p>${item.how} <em>${item.pros}</em></p>
+                    </div>
+                    <div class="pau-prompt">
+                        <strong style="color: var(--pau)">Prompt Real Testado para PAU:</strong>
+                        <p style="font-family: 'JetBrains Mono'; margin-top: 5px;">"${item.prompt}"</p>
+                    </div>
+                </div>
+            `;
+        });
+
+        document.getElementById('detailBody').innerHTML = html;
+        document.getElementById('hubView').style.display = 'none';
+        document.getElementById('detailPage').style.display = 'block';
+        window.scrollTo(0,0);
+    }
+
+    function hideDetail() {
+        document.getElementById('detailPage').style.display = 'none';
+        document.getElementById('hubView').style.display = 'block';
+    }
+
+    function filterSubjects() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const boxes = document.getElementsByClassName('subject-box');
+        for (let box of boxes) {
+            const text = box.innerText.toLowerCase();
+            box.style.display = text.includes(query) ? "flex" : "none";
+        }
+    }
+</script>
+
+</body>
+</html>
